@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{{ product.name }}</title>
+</head>
+
+<body>
+    <nav class="nav">
+   
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+       
+            <ul class="nav-menu" id="navMenu">
+            
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+               
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+      
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+    <div class="product-detail">
+        <div class="product-image">
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        </div>
+        <div class="product-info">
+            <h1>{{ product.name }}</h1>
+            <div class="category">{{ product.category.name }}</div>
+            <div class="description">{{ product.description|linebreaks }}</div>
+            <div class="price">{{ product.price }} تومان</div>
+
+            <div class="product-meta">
+                <div class="meta-item">
+                    <span>نوع محصول:</span>
+                    <span>{% if product.is_digital %}دیجیتال{% else %}فیزیکی{% endif %}</span>
+                </div>
+                <div class="meta-item">
+                    <span>تاریخ اضافه شدن:</span>
+                    <span>{{ product.created_at|date:"Y/m/d" }}</span>
+                </div>
+            </div>
+
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_to_cart' 'product' product.id %}">
+                {% csrf_token %}
+                <div class="quantity-selector">
+                    <label for="quantity">تعداد:</label>
+                    <input type="number" id="quantity" name="quantity" value="1" min="1" class="quantity-input">
+                </div>
+                <button type="submit" class="add-to-cart">افزودن به سبد خرید</button>
+            </form>
+            {% else %}
+            <p class="login-message">برای خرید محصول باید <a href="{% url 'login' %}">وارد حساب کاربری</a> شوید.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

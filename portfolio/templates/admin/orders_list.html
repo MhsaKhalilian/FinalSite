@@ -1,0 +1,83 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>مدیریت سفارشات</title>
+</head>
+<body>
+    <nav class="nav">
+        <a href="{% url 'home' %}">خانه</a>
+        <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+        <a href="{% url 'admin_comics_list' %}">مدیریت کمیک‌ها</a>
+        <a href="{% url 'admin_products_list' %}">مدیریت محصولات</a>
+        <a href="{% url 'admin_orders_list' %}">مدیریت سفارشات</a>
+        <a href="{% url 'admin_users_list' %}">مدیریت کاربران</a>
+        <span>ادمین - {{ user.username }}</span>
+        <a href="{% url 'logout' %}">خروج</a>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>مدیریت سفارشات</h1>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="admin-table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>کاربر</th>
+                        <th>محصول</th>
+                        <th>تعداد</th>
+                        <th>مبلغ</th>
+                        <th>وضعیت</th>
+                        <th>تاریخ</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>{{ order.user.username }}</td>
+                        <td>{{ order.product.name }}</td>
+                        <td>{{ order.quantity }}</td>
+                        <td>{{ order.total_price }} تومان</td>
+                        <td>
+                            <form method="post" action="{% url 'admin_order_update' order.id %}" class="status-form">
+                                {% csrf_token %}
+                                <select name="status" onchange="this.form.submit()" class="status-select">
+                                    {% for status_value, status_label in order.STATUS_CHOICES %}
+                                    <option value="{{ status_value }}" {% if order.status == status_value %}selected{% endif %}>
+                                        {{ status_label }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </form>
+                        </td>
+                        <td>{{ order.created_at|date:"Y/m/d" }}</td>
+                        <td>
+                            <a href="{% url 'product_detail' order.product.id %}" class="btn btn-sm btn-view" target="_blank">👁️</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">هیچ سفارشی یافت نشد.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="{% static 'js/nav.js' %}"></script>
+</body>
+</html>

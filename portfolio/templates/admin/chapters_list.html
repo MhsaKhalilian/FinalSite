@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>مدیریت فصل‌ها - {{ comic.title }}</title>
+</head>
+<body>
+    <nav class="nav">
+        <a href="{% url 'home' %}">خانه</a>
+        <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+        <a href="{% url 'admin_comics_list' %}">مدیریت کمیک‌ها</a>
+        <a href="{% url 'admin_products_list' %}">مدیریت محصولات</a>
+        <span>ادمین - {{ user.username }}</span>
+        <a href="{% url 'logout' %}">خروج</a>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1>مدیریت فصل‌ها</h1>
+                <p class="comic-subtitle">{{ comic.title }}</p>
+            </div>
+            <div>
+                <a href="{% url 'admin_comics_list' %}" class="btn btn-secondary">← بازگشت</a>
+                <a href="{% url 'admin_chapter_add' comic.id %}" class="btn btn-primary">➕ اضافه کردن فصل جدید</a>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="admin-table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>شماره فصل</th>
+                        <th>عنوان</th>
+                        <th>تعداد صفحات</th>
+                        <th>بازدید</th>
+                        <th>دسترسی</th>
+                        <th>وضعیت</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for chapter in chapters %}
+                    <tr>
+                        <td>{{ chapter.chapter_number }}</td>
+                        <td>{{ chapter.title|default:"-" }}</td>
+                        <td>{{ chapter.pages_count }}</td>
+                        <td>{{ chapter.views }}</td>
+                        <td>
+                            {% if chapter.access_required.is_free %}
+                            <span class="status-badge status-completed">رایگان</span>
+                            {% else %}
+                            <span class="status-badge status-ongoing">{{ chapter.access_required.required_coins }} سکه</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-badge {% if chapter.is_available %}status-completed{% else %}status-hiatus{% endif %}">
+                                {% if chapter.is_available %}فعال{% else %}غیرفعال{% endif %}
+                            </span>
+                        </td>
+                        <td class="actions">
+                            <a href="{% url 'admin_chapter_pages' comic.id chapter.id %}" class="btn btn-sm btn-view">📄 صفحات</a>
+                            <a href="{% url 'admin_chapter_access' comic.id chapter.id %}" class="btn btn-sm btn-edit">🔒 دسترسی</a>
+                            <a href="{% url 'admin_chapter_edit' comic.id chapter.id %}" class="btn btn-sm btn-edit">✏️</a>
+                            <a href="{% url 'admin_chapter_delete' comic.id chapter.id %}" class="btn btn-sm btn-delete">🗑️</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">هیچ فصلی یافت نشد.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="{% static 'js/nav.js' %}"></script>
+</body>
+</html>

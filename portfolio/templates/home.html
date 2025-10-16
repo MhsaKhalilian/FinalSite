@@ -1,0 +1,97 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>خانه</title>
+</head>
+
+<body>
+    <div id="sec1" class="container_one">
+        <nav class="nav">
+        
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+      
+            <ul class="nav-menu" id="navMenu">
+         
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+          
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+        <div class="pufferfish_container">
+            <script type="module" src="https://unpkg.com/@splinetool/viewer@1.10.65/build/spline-viewer.js"></script>
+            <spline-viewer class="pufferfish"
+                url="https://prod.spline.design/a-Js8PPa7Mo4MpEg/scene.splinecode"></spline-viewer>
+        </div>
+
+        <div class="main__banner-content">
+            <div class="content__wraper">
+                <h2 class="main__banner-littletitle">قدرت گرفته توسط مهسا خلیلیان</h2>
+                <h1 class="main__banner-largtitle">به پورتفولیو من خوش آمدید!</h1>
+                <p class="main__banner-text">اینجا می‌تونی کمیک‌ها، مدل‌های سه‌بعدی، تی‌شرت‌ها و نقاشی‌های دیجیتال من رو
+                    ببینی و تهیه کنی.</p>
+            </div>
+            <div class="main__banner-inp-container">
+                <form action="{% url 'global_search' %}" method="get" class="search-form">
+                    <input type="text" name="q" placeholder="کمیک، محصول، یا هر چیزی جستجو کنید...">
+                    <button type="submit">جستجو</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="wave water1"></div>
+        <div class="wave water2"></div>
+        <div class="wave water3"></div>
+    </div>
+
+    <div id="sec2" class="container_two">
+
+        <div class="banner">
+            <div class="slider" style="--quantity: 10">
+                <div class="item" style="--position: 1"><img src="{% static 'images/lisa.jpg' %}" alt=""></div>
+                <div class="item" style="--position: 2"><img src="{% static 'images/f1.jpg' %}" alt=""></div>
+                <div class="item" style="--position: 3"><img src="{% static 'images/p3.png' %}" alt=""></div>
+                <div class="item" style="--position: 4"><img src="{% static 'images/a1.jpg' %}" alt=""></div>
+                <div class="item" style="--position: 5"><img src="{% static 'images/h1.jpg' %}" alt=""></div>
+                <div class="item" style="--position: 6"><img src="{% static 'images/g2.jpg' %}" alt=""></div>
+                <div class="item" style="--position: 7"><img src="{% static 'images/i1.jpg' %}" alt=""></div>
+                <div class="item" style="--position: 8"><img src="{% static 'images/i2.jpg' %}" alt=""></div>
+                <div class="item" style="--position: 9"><img src="{% static 'images/i3.jpg' %}" alt=""></div>
+                <div class="item" style="--position: 10"><img src="{% static 'images/p2.png' %}" alt=""></div>
+            </div>
+        </div>
+
+</body>
+
+</html>

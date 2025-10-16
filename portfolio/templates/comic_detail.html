@@ -1,0 +1,189 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{{ comic.title }}</title>
+</head>
+
+<body>
+    <nav class="nav">
+       
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <ul class="nav-menu" id="navMenu">
+
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+    <div class="comic-detail-container">
+        <div class="comic-header">
+            <div class="comic-cover">
+                <img src="{{ comic.cover_image.url }}" alt="{{ comic.title }}">
+            </div>
+            <div class="comic-info">
+                <h1>{{ comic.title }}</h1>
+                {% if comic.title_english %}
+                <div class="title-english">{{ comic.title_english }}</div>
+                {% endif %}
+
+     
+                <div class="rating-section">
+                    <div class="comic-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">وضعیت:</span>
+                            <span class="meta-value">{{ comic.get_status_display }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">نویسنده:</span>
+                            <span class="meta-value">{{ comic.author }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">طراح:</span>
+                            <span class="meta-value">{{ comic.artist }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">ژانرها:</span>
+                            <span class="meta-value">{{ comic.genres }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">بازدید:</span>
+                            <span class="meta-value">{{ comic.views }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">امتیاز:</span>
+                            <span class="meta-value">⭐ {{ comic.rating }}/5 ({{ comic.rating_count }} رأی)</span>
+                        </div>
+                    </div>
+
+                    {% if user.is_authenticated %}
+                    <div class="user-rating">
+                        <h4>امتیاز شما:</h4>
+                        <div class="stars" data-comic-id="{{ comic.id }}">
+                            {% for i in "54321" %}
+                            <span class="star {% if user_rating >= i|add:'0' %}active{% endif %}" data-score="{{ i }}">⭐</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <p class="comic-description">
+                    {{ comic.description|linebreaks }}
+                </p>
+            </div>
+        </div>
+
+        <div class="chapters-list">
+            <h2>فصل‌ها</h2>
+            
+            {% for chapter in chapters %}
+            <div class="chapter-item">
+                <div class="chapter-info">
+                    <h3>فصل {{ chapter.chapter_number }} {% if chapter.title %}- {{ chapter.title }}{% endif %}
+
+                      
+                        {% if chapter.is_free %}
+                            <span class="status-badge free">🆓 رایگان</span>
+                        {% elif user.is_authenticated and chapter.id in purchased_chapters %}
+                            <span class="status-badge purchased">✅ خریداری شده</span>
+                        {% else %}
+                            <span class="status-badge locked">🔒 قفل شده</span>
+                        {% endif %}
+                    </h3>
+
+                    <div class="chapter-meta">
+                        📅 {{ chapter.uploaded_at|date:"Y/m/d" }} | 👁️ {{ chapter.views }} بازدید | 📄 {{ chapter.pages_count }} صفحه
+                        {% if not chapter.is_free and not chapter.id in purchased_chapters %}
+                            | 🔒 {{ chapter.required_coins }} سکه
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="chapter-actions">
+                    {% if chapter.is_free or chapter.id in purchased_chapters %}
+                        <a href="{% url 'chapter' comic.id chapter.id %}" class="read-button">
+                            {% if chapter.id in chapter_status and chapter_status.chapter.id.accessed %}
+                                ادامه مطالعه
+                            {% else %}
+                                شروع مطالعه
+                            {% endif %}
+                        </a>
+                    {% else %}
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'purchase_chapter' chapter.id %}" class="read-button locked">
+                                🔒 خرید با {{ chapter.required_coins }} سکه
+                            </a>
+                        {% else %}
+                            <a href="{% url 'login' %}?next={{ request.path }}" class="read-button locked">ورود برای خرید</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-chapters">
+                <p>هنوز فصلی برای این کمیک اضافه نشده.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+
+        {% if user.is_authenticated %}
+        <div class="add-comment">
+            <h3>ثبت نظر</h3>
+            <form method="post" action="{% url 'add_comment' comic.id %}">
+                {% csrf_token %}
+                <textarea name="text" placeholder="نظر خود را بنویسید..." required rows="4"></textarea>
+                <button type="submit" class="submit-comment">ثبت نظر</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="comments-section">
+            <h3>نظرات کاربران</h3>
+            {% for comment in comments %}
+            <div class="comment">
+                <strong>{{ comment.user.username }}</strong>
+                <span class="comment-date">{{ comment.created_at|date:"Y/m/d" }}</span>
+                <p>{{ comment.text }}</p>
+            </div>
+            {% empty %}
+            <p>هنوز نظری ثبت نشده است.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{{ title }} - {{ comic.title }}</title>
+</head>
+<body>
+    <nav class="nav">
+        <a href="{% url 'home' %}">خانه</a>
+        <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+        <a href="{% url 'admin_comics_list' %}">مدیریت کمیک‌ها</a>
+        <a href="{% url 'admin_chapters_list' comic.id %}">فصل‌های {{ comic.title }}</a>
+        <span>ادمین - {{ user.username }}</span>
+        <a href="{% url 'logout' %}">خروج</a>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>{{ title }}</h1>
+            <p class="comic-subtitle">{{ comic.title }} - فصل {{ chapter.chapter_number }}</p>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="pages-management">
+            <div class="pages-info">
+                <h3>📄 مدیریت صفحات</h3>
+                <p>تعداد صفحات فعلی: <strong>{{ chapter.pages_count }}</strong></p>
+                <p>شما می‌توانید صفحات این فصل را در زیر مدیریت کنید.</p>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" class="pages-form">
+                {% csrf_token %}
+                
+                <div class="formset-container">
+                    {{ formset.management_form }}
+                    
+                    <div class="formset-header">
+                        <h4>صفحات فصل</h4>
+                        <button type="button" class="btn btn-sm btn-primary" id="add-form">➕ افزودن صفحه</button>
+                    </div>
+
+                    <div id="formset-forms">
+                        {% for form in formset %}
+                        <div class="page-form" data-index="{{ forloop.counter0 }}">
+                            <div class="page-form-header">
+                                <h5>صفحه {{ forloop.counter }}</h5>
+                                {% if form.instance.pk %}
+                                <a href="{% url 'admin_page_delete' comic.id chapter.id form.instance.pk %}" 
+                                   class="btn btn-sm btn-delete"
+                                   onclick="return confirm('آیا از حذف این صفحه مطمئن هستید؟')">🗑️ حذف</a>
+                                {% endif %}
+                            </div>
+                            <div class="form-row">
+                                {% for field in form %}
+                                <div class="form-group {% if field.name == 'page_number' %}form-group-half{% else %}form-group-full{% endif %}">
+                                    {% if field.name != 'DELETE' %}
+                                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                    {{ field }}
+                                    {% if field.errors %}
+                                    <div class="error">{{ field.errors }}</div>
+                                    {% endif %}
+                                    {% else %}
+                                    {{ field }}
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.instance.image %}
+                            <div class="current-image">
+                                <p>تصویر فعلی:</p>
+                                <img src="{{ form.instance.image.url }}" alt="صفحه {{ form.instance.page_number }}" class="page-preview">
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">💾 ذخیره صفحات</button>
+                    <a href="{% url 'admin_chapters_list' comic.id %}" class="btn btn-secondary">❌ انصراف</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('add-form').addEventListener('click', function() {
+            const formsContainer = document.getElementById('formset-forms');
+            const totalForms = document.getElementById('id_pages-TOTAL_FORMS');
+            const formCount = parseInt(totalForms.value);
+            
+            const newForm = formsContainer.children[0].cloneNode(true);
+            newForm.innerHTML = newForm.innerHTML.replace(/pages-\d+-/g, `pages-${formCount}-`);
+            newForm.innerHTML = newForm.innerHTML.replace(/\[\d+\]/g, `[${formCount}]`);
+            newForm.querySelectorAll('input, select').forEach(input => {
+                if (input.type !== 'hidden') {
+                    input.value = '';
+                }
+            });
+            
+            formsContainer.appendChild(newForm);
+            totalForms.value = formCount + 1;
+        });
+    </script>
+    <script src="{% static 'js/nav.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>نتایج جستجو برای "{{ search_query }}"</title>
+</head>
+<body>
+    <div class="container_one">
+        <nav class="nav">
+         
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+         
+            <ul class="nav-menu" id="navMenu">
+               
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+            
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+         
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+        <div class="search-results-container">
+            <h1 class="search-title">نتایج جستجو برای "{{ search_query }}"</h1>
+            
+            <div class="search-stats">
+                <p>تعداد کل نتایج: {{ total_results }}</p>
+            </div>
+
+            {% if comics_results %}
+            <section class="search-section">
+                <h2><span class="results-count">{{ comics_count }}</span>کمیک‌ها</h2>
+                <div class="search-comics-grid">
+                    {% for comic in comics_results %}
+                    <div class="search-comic-card search-result-item">
+                        <a href="{% url 'comic_detail' comic.id %}">
+                            <div class="search-comic-cover">
+                                <img src="{{ comic.cover_image.url }}" alt="{{ comic.title }}">
+                            </div>
+                            <div class="search-comic-info">
+                                <h3 class="search-comic-title">{{ comic.title }}</h3>
+                                <div class="search-comic-meta">
+                                    <span class="search-comic-author">{{ comic.author }}</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if products_results %}
+            <section class="search-section">
+                <h2><span class="results-count">{{ products_count }}</span>محصولات</h2>
+                <div class="search-products-grid">
+                    {% for product in products_results %}
+                    <div class="search-product-card search-result-item">
+                        <a href="{% url 'product_detail' product.id %}">
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            <div class="search-product-info">
+                                <h3>{{ product.name }}</h3>
+                                <p class="price">{{ product.price }} تومان</p>
+                                <span>مشاهده محصول</span>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if categories_results %}
+            <section class="search-section">
+                <h2><span class="results-count">{{ categories_count }}</span>دسته‌بندی‌ها</h2>
+                <div class="search-categories-list">
+                    {% for category in categories_results %}
+                    <div class="search-category-item search-result-item">
+                        <a href="{% url 'shop' %}?category={{ category.id }}">
+                            <h3>{{ category.name }}</h3>
+                            {% if category.description %}
+                            <p>{{ category.description|truncatewords:15 }}</p>
+                            {% endif %}
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if total_results == 0 %}
+            <div class="no-results">
+                <h3>نتیجه‌ای یافت نشد</h3>
+                <p>متأسفانه هیچ نتیجه‌ای برای "{{ search_query }}" پیدا نکردیم.</p>
+                <p>پیشنهادات:</p>
+                <ul>
+                    <li>از املای صحیح کلمات اطمینان حاصل کنید</li>
+                    <li>کلمات کلیدی متفاوت امتحان کنید</li>
+                    <li>جستجوی کلی‌تر انجام دهید</li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

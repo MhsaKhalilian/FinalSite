@@ -1,0 +1,93 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>مدیریت کمیک‌ها</title>
+</head>
+
+<body>
+    <nav class="nav">
+        <a href="{% url 'home' %}">خانه</a>
+        <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+        <a href="{% url 'admin_comics_list' %}">مدیریت کمیک‌ها</a>
+        <a href="{% url 'admin_products_list' %}">مدیریت محصولات</a>
+        <a href="{% url 'admin_orders_list' %}">مدیریت سفارشات</a>
+        <a href="{% url 'admin_users_list' %}">مدیریت کاربران</a>
+        <span>ادمین - {{ user.username }}</span>
+        <a href="{% url 'logout' %}">خروج</a>
+    </nav>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>مدیریت کمیک‌ها</h1>
+            <a href="{% url 'admin_comic_add' %}" class="btn btn-primary">➕ اضافه کردن کمیک جدید</a>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="admin-table-container">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>کاور</th>
+                        <th>عنوان</th>
+                        <th>وضعیت</th>
+                        <th>نویسنده</th>
+                        <th>بازدید</th>
+                        <th>فصل‌ها</th>
+                        <th>عملیات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comic in comics %}
+                    <tr>
+                        <td>
+                            {% if comic.cover_image %}
+                            <img src="{{ comic.cover_image.url }}" alt="{{ comic.title }}" class="table-image">
+                            {% else %}
+                            <div class="no-image">بدون تصویر</div>
+                            {% endif %}
+                        </td>
+                        <td>{{ comic.title }}</td>
+                        <td>
+                            <span class="status-badge status-{{ comic.status }}">
+                                {{ comic.get_status_display }}
+                            </span>
+                        </td>
+                        <td>{{ comic.author }}</td>
+                        <td>{{ comic.views }}</td>
+                        <td>
+                            <a href="{% url 'admin_chapters_list' comic.id %}" class="btn btn-sm btn-view">
+                                {{ comic.chapters_count_annotated }} فصل 
+                            </a>
+                        </td>
+                        <td class="actions">
+                            <a href="{% url 'comic_detail' comic.id %}" class="btn btn-sm btn-view"
+                                target="_blank">👁️</a>
+                            <a href="{% url 'admin_comic_edit' comic.id %}" class="btn btn-sm btn-edit">✏️</a>
+                            <a href="{% url 'admin_comic_delete' comic.id %}" class="btn btn-sm btn-delete">🗑️</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">هیچ کمیکی یافت نشد.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <script src="{% static 'js/nav.js' %}"></script>
+</body>
+
+</html>

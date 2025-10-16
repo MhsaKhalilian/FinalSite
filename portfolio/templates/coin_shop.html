@@ -1,0 +1,89 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>فروشگاه سکه</title>
+</head>
+<body>
+    <nav class="nav">
+  
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+ 
+            <ul class="nav-menu" id="navMenu">
+
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+           
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+     
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+    <div class="coin-shop-container">
+        <div class="user-balance-section">
+            <h2>موجودی شما</h2>
+            <div class="balance-amount">{{ user_coins.balance }} 🪙</div>
+            <p class="balance-description">سکه‌های قابل استفاده برای خرید کمیک‌ها</p>
+        </div>
+
+        <h1 class="shop-title">خرید سکه</h1>
+
+        {% if packages %}
+        <div class="packages-grid">
+            {% for package in packages %}
+            <div class="package-card {% if forloop.counter == 2 %}popular{% endif %}">
+                {% if forloop.counter == 2 %}
+                <div class="popular-badge">پیشنهاد ویژه</div>
+                {% endif %}
+
+                <h3 class="package-name">{{ package.name }}</h3>
+                <div class="coins-count">{{ package.coins }} سکه</div>
+                <div class="package-price">{{ package.price }} تومان</div>
+                <p class="price-per-coin">هر سکه ≈ {{ package.price_per_coin }} تومان</p>
+
+     
+                <form method="post" action="{% url 'add_to_cart' 'coin' package.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="1">
+                    <button type="submit" class="buy-button">➕ افزودن به سبد خرید</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-packages">
+            <p>⚠️ هیچ پکیج سکه‌ای موجود نیست!</p>
+            <p>لطفاً از پنل مدیریت پکیج‌های سکه را ایجاد کنید.</p>
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>

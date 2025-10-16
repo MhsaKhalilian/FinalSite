@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>فروشگاه</title>
+</head>
+
+<body>
+    <nav class="nav">
+    
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+
+            <ul class="nav-menu" id="navMenu">
+
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+    <div class="shop-container">
+        <h1>فروشگاه من</h1>
+
+        <div class="categories">
+            <a href="?" class="{% if not request.GET.category %}active{% endif %}">همه محصولات</a>
+            {% for category in categories %}
+            <a href="?category={{ category.id }}"
+                class="{% if request.GET.category == category.id|stringformat:'i' %}active{% endif %}">{{ category.name }}</a>
+            {% endfor %}
+        </div>
+
+        <div class="products-grid">
+            {% for product in products %}
+            <div class="product-card">
+                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                <div class="product-info">
+                    <h3>{{ product.name }}</h3>
+                    <p>{{ product.description|truncatewords:20 }}</p>
+                    <div class="price">{{ product.price }} تومان</div>
+                    <a href="{% url 'product_detail' product.id %}">مشاهده جزئیات</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="no-products">
+                <p>هنوز محصولی در این دسته‌بندی اضافه نشده.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+
+</html>

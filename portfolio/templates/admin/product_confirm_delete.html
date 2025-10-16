@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>حذف محصول</title>
+</head>
+<body>
+    <nav class="nav">
+        <a href="{% url 'home' %}">خانه</a>
+        <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+        <a href="{% url 'admin_products_list' %}">مدیریت محصولات</a>
+        <span>ادمین - {{ user.username }}</span>
+        <a href="{% url 'logout' %}">خروج</a>
+    </nav>
+
+    <div class="admin-container">
+        <div class="confirm-delete">
+            <h1>⚠️ حذف محصول</h1>
+            
+            <div class="delete-warning">
+                <p>آیا از حذف محصول <strong>"{{ product.name }}"</strong> مطمئن هستید؟</p>
+                <p>این عمل غیرقابل بازگشت است و تمام سفارشات مرتبط نیز حذف خواهند شد.</p>
+            </div>
+
+            <div class="comic-info">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="comic-cover">
+                {% endif %}
+                <div class="comic-details">
+                    <h3>{{ product.name }}</h3>
+                    <p>دسته‌بندی: {{ product.category.name }}</p>
+                    <p>قیمت: {{ product.price }} تومان</p>
+                    <p>نوع: {% if product.is_digital %}دیجیتال{% else %}فیزیکی{% endif %}</p>
+                </div>
+            </div>
+
+            <form method="post" class="delete-form">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">🗑️ بله، حذف کن</button>
+                    <a href="{% url 'admin_products_list' %}" class="btn btn-secondary">❌ انصراف</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="{% static 'js/nav.js' %}"></script>
+</body>
+</html>

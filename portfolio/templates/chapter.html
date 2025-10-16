@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{{ chapter.comic_series.title }} - فصل {{ chapter.chapter_number }}</title>
+</head>
+<body>
+    <div class="reader-header">
+        <h1><a href="{% url 'comic_detail' chapter.comic_series.id %}">{{ chapter.comic_series.title }} </a> - فصل {{ chapter.chapter_number }}</h1>
+    </div>
+
+    <div class="reader-container">
+        <div class="pages-container">
+            {% for page in pages %}
+            <div class="page-item">
+                <img src="{{ page.image.url }}" alt="صفحه {{ page.page_number }}">
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="reader-controls">
+        {% if prev_chapter %}
+        <a href="{% url 'chapter' chapter.comic_series.id prev_chapter.id %}" class="nav-button">
+            ← فصل قبلی
+        </a>
+        {% else %}
+        <span class="nav-button disabled">← فصل قبلی</span>
+        {% endif %}
+        
+        <div class="chapter-info">
+            فصل {{ chapter.chapter_number }} - صفحه 1 از {{ pages.count }}
+        </div>
+        
+        {% if next_chapter %}
+        <a href="{% url 'chapter' chapter.comic_series.id next_chapter.id %}" class="nav-button">
+            فصل بعدی →
+        </a>
+        {% else %}
+        <span class="nav-button disabled">فصل بعدی →</span>
+        {% endif %}
+    </div>
+</body>
+</html>

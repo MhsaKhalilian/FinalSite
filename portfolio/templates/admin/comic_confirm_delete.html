@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>حذف کمیک</title>
+</head>
+<body>
+    <nav class="nav">
+        <a href="{% url 'home' %}">خانه</a>
+        <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+        <a href="{% url 'admin_comics_list' %}">مدیریت کمیک‌ها</a>
+        <span>ادمین - {{ user.username }}</span>
+        <a href="{% url 'logout' %}">خروج</a>
+    </nav>
+
+    <div class="admin-container">
+        <div class="confirm-delete">
+            <h1>⚠️ حذف کمیک</h1>
+            
+            <div class="delete-warning">
+                <p>آیا از حذف کمیک <strong>"{{ comic.title }}"</strong> مطمئن هستید؟</p>
+                <p>این عمل غیرقابل بازگشت است و تمام فصل‌ها و نظرات مرتبط نیز حذف خواهند شد.</p>
+            </div>
+
+            <div class="comic-info">
+                {% if comic.cover_image %}
+                <img src="{{ comic.cover_image.url }}" alt="{{ comic.title }}" class="comic-cover">
+                {% endif %}
+                <div class="comic-details">
+                    <h3>{{ comic.title }}</h3>
+                    <p>نویسنده: {{ comic.author }}</p>
+                    <p>وضعیت: {{ comic.get_status_display }}</p>
+                    <p>تعداد فصل‌ها: {{ comic.chapters.count }}</p>
+                </div>
+            </div>
+
+            <form method="post" class="delete-form">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-danger">🗑️ بله، حذف کن</button>
+                    <a href="{% url 'admin_comics_list' %}" class="btn btn-secondary">❌ انصراف</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="{% static 'js/nav.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>فصل قفل شده</title>
+</head>
+
+<body>
+    <nav class="nav">
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+    <div class="locked-container">
+        <div class="lock-icon">🔒</div>
+
+        <h1>فصل قفل شده</h1>
+
+        {% if login_required %}
+        <p class="login-message">برای دسترسی به این فصل باید وارد حساب کاربری خود شوید.</p>
+        <div class="action-buttons">
+            <a href="{% url 'admin:login' %}?next={{ request.path }}" class="btn btn-primary">ورود به حساب</a>
+            <a href="{% url 'comic_detail' chapter.comic_series.id %}" class="btn btn-secondary">بازگشت</a>
+        </div>
+        {% else %}
+        <div class="access-info">
+            <h2>{{ chapter.comic_series.title }}</h2>
+            <h3>فصل {{ chapter.chapter_number }}</h3>
+
+            <div class="coins-required">
+                🔒 نیاز به  {{ chapter.required_coins }} سکه
+            </div>
+
+            <div class="user-balance">
+                💰 موجودی شما: {{ user_coins.balance }} سکه
+            </div>
+
+            {% if user_coins.balance >= chapter.required_coins %}
+            <p class="purchase-message">شما سکه کافی برای خرید این فصل را دارید!</p>
+            <form method="post" action="{% url 'purchase_chapter' chapter.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary">خرید فصل با {{ chapter.required_coins }}
+                    سکه</button>
+            </form>
+            {% else %}
+            <p class="insufficient-coins">موجودی سکه شما کافی نیست. برای خرید سکه به فروشگاه مراجعه کنید.</p>
+            <div class="action-buttons">
+                <a href="{% url 'coin_shop' %}" class="btn btn-primary">خرید سکه</a>
+                <a href="{% url 'comic_detail' chapter.comic_series.id %}" class="btn btn-secondary">بازگشت</a>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</body>
+
+</html>

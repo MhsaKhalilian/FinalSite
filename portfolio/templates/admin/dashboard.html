@@ -1,0 +1,80 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>پنل مدیریت</title>
+</head>
+<body>
+    <nav class="nav">
+        <a href="{% url 'home' %}">خانه</a>
+        <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+        <a href="{% url 'admin_comics_list' %}">مدیریت کمیک‌ها</a>
+        <a href="{% url 'admin_products_list' %}">مدیریت محصولات</a>
+        <a href="{% url 'admin_orders_list' %}">مدیریت سفارشات</a>
+        <a href="{% url 'admin_users_list' %}">مدیریت کاربران</a>
+        <span>ادمین - {{ user.username }}</span>
+        <a href="{% url 'logout' %}">خروج</a>
+    </nav>
+
+    <div class="admin-container">
+        <h1>پنل مدیریت</h1>
+        
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_comics }}</div>
+                <div class="stat-label">کمیک</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_products }}</div>
+                <div class="stat-label">محصول</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_orders }}</div>
+                <div class="stat-label">سفارش</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ total_users }}</div>
+                <div class="stat-label">کاربر</div>
+            </div>
+        </div>
+
+        <div class="admin-cards">
+            <div class="admin-card">
+                <h3>📚 مدیریت کمیک‌ها</h3>
+                <p>اضافه کردن، ویرایش و حذف کمیک‌ها و فصل‌ها</p>
+                <a href="{% url 'admin_comics_list' %}" class="btn btn-primary">ورود به مدیریت</a>
+            </div>
+            
+            <div class="admin-card">
+                <h3>🛍️ مدیریت محصولات</h3>
+                <p>اضافه کردن، ویرایش و حذف محصولات فروشگاه</p>
+                <a href="{% url 'admin_products_list' %}" class="btn btn-primary">ورود به مدیریت</a>
+            </div>
+
+            <div class="admin-card">
+                <h3>📦 مدیریت سفارشات</h3>
+                <p>مدیریت وضعیت سفارشات کاربران</p>
+                <a href="{% url 'admin_orders_list' %}" class="btn btn-primary">ورود به مدیریت</a>
+            </div>
+
+            <div class="admin-card">
+                <h3>👥 مدیریت کاربران</h3>
+                <p>مشاهده کاربران و موجودی سکه آن‌ها</p>
+                <a href="{% url 'admin_users_list' %}" class="btn btn-primary">ورود به مدیریت</a>
+            </div>
+        </div>
+    </div>
+    <script src="{% static 'js/nav.js' %}"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>تسویه حساب</title>
+</head>
+
+<body>
+    <nav class="nav">
+
+            <ul class="nav-menu" id="navMenu">
+
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+     
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+    <div class="checkout-container">
+        <h1>تسویه حساب</h1>
+
+        <div class="order-summary">
+            <h2>خلاصه سفارش</h2>
+            {% for order in orders %}
+            <div class="order-item">
+                <span>{{ order.product.name }}</span>
+                <span>{{ order.quantity }} × {{ order.product.price }} تومان</span>
+            </div>
+            {% endfor %}
+            <div class="order-total">
+                <strong>مجموع: {{ total }} تومان</strong>
+            </div>
+        </div>
+
+        <form method="post" class="checkout-form">
+            {% csrf_token %}
+            <button type="submit" class="confirm-btn">تأیید و پرداخت</button>
+        </form>
+    </div>
+</body>
+
+</html>

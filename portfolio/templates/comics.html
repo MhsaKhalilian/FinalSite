@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>کمیک‌ها</title>
+</head>
+
+<body>
+    <nav class="nav">
+           
+            <button class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+       
+            <ul class="nav-menu" id="navMenu">
+      
+                <li class="nav-center">
+                    <a href="{% url 'home' %}">خانه</a>
+                    <a href="{% url 'about' %}">درباره</a>
+                    <a href="{% url 'shop' %}">فروشگاه</a>
+                    <a href="{% url 'comics' %}">کمیک‌ها</a>
+                    <a href="{% url 'coin_shop' %}">🪙 سکه</a>
+                </li>
+
+        
+                <li class="nav-right">
+                    {% if user.is_authenticated %}
+                    <span class="nav-welcome">خوش آمدید {{ user.username }}</span>
+                    {% if user.is_superuser %}
+                    <a href="{% url 'admin_dashboard' %}">پنل مدیریت</a>
+                    {% endif %}
+                    <a href="{% url 'cart' %}">🛒 سبد خرید</a>
+                    <a href="{% url 'logout' %}">خروج</a>
+                    {% else %}
+                    <a href="{% url 'login' %}">ورود</a>
+                    <a href="{% url 'signup' %}">ثبت نام</a>
+                    {% endif %}
+                </li>
+            </ul>
+
+ 
+            <div class="nav-overlay" id="navOverlay"></div>
+        </nav>
+
+    <div class="comics-container">
+        <h1>کمیک‌ها</h1>
+
+        <div class="filters">
+            <a href="?" class="{% if not current_status %}active{% endif %}">همه</a>
+            <a href="?status=ongoing" class="{% if current_status == 'ongoing' %}active{% endif %}">در حال انتشار</a>
+            <a href="?status=completed" class="{% if current_status == 'completed' %}active{% endif %}">کامل شده</a>
+            <a href="?status=hiatus" class="{% if current_status == 'hiatus' %}active{% endif %}">متوقف شده</a>
+        </div>
+
+        <div class="comics-grid">
+            {% for series in series %}
+            <a href="{% url 'comic_detail' series.id %}" class="comic-link">
+                <div class="comic-card">
+                    <div class="comic-cover">
+                        <img src="{{ series.cover_image.url }}" alt="{{ series.title }}">
+                        <div class="status-badge">
+                            {% if series.status == 'ongoing' %}
+                            🔥
+                            {% elif series.status == 'completed' %}
+                            ✅
+                            {% else %}
+                            ⏸️
+                            {% endif %}
+                            {{ series.get_status_display }}
+                        </div>
+                    </div>
+                    <div class="comic-info">
+                        <div class="comic-title">{{ series.title }}</div>
+                        <div class="comic-meta comic-author">{{ series.author }}</div>
+                        <div class="comic-meta comic-genres">{{ series.genres }}</div>
+                        <div class="comic-stats">
+                            <span>👁️ {{ series.views }}</span>
+                            <span>⭐ {{ series.rating }}</span>
+                            <span>📚 {{ series.chapters_count }}</span>
+                        </div>
+                    </div>
+                </div>
+            </a>
+            {% empty %}
+            <div class="no-comics">
+                <p>هنوز کمیکی اضافه نشده.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+
+</html>
